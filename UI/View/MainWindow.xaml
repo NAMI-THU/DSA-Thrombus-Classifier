@@ -149,7 +149,12 @@
                             AutoToolTipPlacement="BottomRight"
                             SelectionStart="{Binding AiClassificationThreshold}"
                             SelectionEnd="1"
-                            IsSelectionRangeEnabled="True" />
+                            IsSelectionRangeEnabled="True">
+                        <Slider.Resources>
+                            <!-- Recolor the selection range (model-output highlight) red instead of the default blue. -->
+                            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="OrangeRed" />
+                        </Slider.Resources>
+                    </Slider>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <materialDesign:Card Margin="10">
                             <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="20">
