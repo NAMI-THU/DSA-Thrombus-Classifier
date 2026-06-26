@@ -24,3 +24,23 @@ scikit-image. scikit-image developers. BSD. https://github.com/scikit-image/scik
 albumentations. albumentations developers. MIT. https://github.com/albumentations-team/albumentations/blob/master/LICENSE
 scikit-learn. scikit-learn developers. BSD. https://github.com/scikit-learn/scikit-learn/blob/main/COPYING
 timm. huggingface. ApacheV2. https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE
+torchvision. Pytorch developers. BSD. https://github.com/pytorch/vision/blob/main/LICENSE
+albucore. albumentations developers. MIT. https://github.com/albumentations-team/albucore/blob/main/LICENSE
+Werkzeug. Pallets. BSD. https://github.com/pallets/werkzeug/blob/main/LICENSE.txt
+Jinja2. Pallets. BSD. https://github.com/pallets/jinja/blob/main/LICENSE.txt
+Click. Pallets. BSD. https://github.com/pallets/click/blob/main/LICENSE.txt
+itsdangerous. Pallets. BSD. https://github.com/pallets/itsdangerous/blob/main/LICENSE.txt
+MarkupSafe. Pallets. BSD. https://github.com/pallets/markupsafe/blob/main/LICENSE.txt
+blinker. Jason Kirtland. MIT. https://github.com/pallets-eco/blinker/blob/main/LICENSE.rst
+setuptools. Python Packaging Authority. MIT. https://github.com/pypa/setuptools/blob/main/LICENSE
+
+The self-contained .NET UI bundles the .NET runtime:
+.NET Runtime. Microsoft (.NET Foundation). MIT. https://github.com/dotnet/runtime/blob/main/LICENSE.TXT
+
+Application icon. Freepik (Flaticon). Flaticon License. https://www.flaticon.com
+
+The following NVIDIA components are bundled ONLY in the CUDA/GPU build
+(BackendService-cuda), as part of the PyTorch CUDA wheel. They are
+redistributed under NVIDIA's license terms:
+NVIDIA CUDA Runtime, cuBLAS, cuFFT, cuRAND, cuSOLVER, cuSPARSE, NVRTC, nvJitLink, NVTX. NVIDIA Corporation. NVIDIA CUDA Toolkit EULA. https://docs.nvidia.com/cuda/eula/index.html
+NVIDIA cuDNN. NVIDIA Corporation. NVIDIA cuDNN Software License Agreement. https://docs.nvidia.com/deeplearning/cudnn/sla/index.html

@@ -5,32 +5,80 @@ We describe this application in our paper [Towards clinical translation of deep-
 
 ***This tool only represents a proof of concept and is no medical product!***
 
-## Getting started
-Before the first start, you need to setup the python service. For this, execute `Backend/setup.bat` . This might take a while.
-In the meanwhile, you can download the pretrained model from our project page in the [OpenScienceFramework](https://osf.io/n8k4r/), from the `Demonstrator` directory in the data section. Make sure to keep the structure of the folder.
-You will also find a PDF version of our detailed [installation manual](https://github.com/NAMI-THU/DSA-Thrombus-Classifier/blob/main/Installation.md) there.
+## Overview
+The application has two parts:
 
-To use the application, start the python backend using `Backend/RunServer.bat` . Afterwards, open the frontend application using `UI/Demonstrator.exe` .
-You first need to select the model you want to use. For this, select the directory of your models, in which the two subdirectories, frontal and lateral, are contained. Once this is selected, the application will remember this at every start until you change it again. Afterwards, you are ready to go. For this, select the frontal and lateral image respectively. We support nifti as well as DICOM, however, for the ladder, you first need to convert the file using the conversion-button. Once both files are selected, the application displays a mid-sequence preview. You are then ready to run the classification using the respective robot-button. 
+- a **frontend UI** (WPF, .NET 10) that the user interacts with, and
+- a **Python backend service** (Flask + PyTorch) that performs the actual classification and exposes it over a local HTTP port (default `127.0.0.1:5000`).
 
-You might want to change the threshold that is used to determine whether a classification counts as thrombus-free or non-thrombus-free. By default, we recommend using a threshold of `0.57`, which is done by optimizing a trade-off between the different metrics. 
+For distribution both parts are bundled, so that **no Python, no virtual environment and no separate .NET runtime** are required on the target machine.
+
+## Installation and usage (recommended)
+1. Download the latest installer from the [Releases page](https://github.com/NAMI-THU/DSA-Thrombus-Classifier/releases). Two variants exist:
+   - **Online installer** – small; downloads the matching backend (CPU or CUDA) and the UI during installation. It lets you choose CPU vs. GPU; the GPU option is only offered when an NVIDIA GPU is detected.
+   - **Offline installer (CUDA)** – a single, large (~2 GB) setup with everything bundled; needs no internet. The CUDA build also runs on machines without an NVIDIA GPU (it falls back to CPU automatically).
+2. Run the installer. It installs **per user and needs no administrator rights**.
+3. Start the application from the **Start-menu or desktop shortcut**.
+
+That is all: launching the UI automatically starts the backend, waits for it (a small splash screen is shown), and then opens the main window. Closing the UI stops the backend again.
+
+You still need the **pretrained models** (they are not bundled). Download `Models.zip` from the [Open Science Framework](https://osf.io/n8k4r/) (`Demonstrator` directory) and keep its structure: a `Models` folder containing a `frontal` and a `lateral` subfolder (e.g. `Models/frontal/final_model.pt` and `Models/lateral/final_model.pt`). On first use, point the application to that `Models` folder via *Select Model Folder*; the selection is remembered across restarts.
+
+### Using the classifier
+Select the frontal and lateral image sequence respectively using the *Browse* buttons. NIfTI and DICOM are supported; for DICOM you first need to convert the file using the conversion button. Once both sequences are selected, the application displays a mid-sequence preview and pre-loads the images in the backend. You are then ready to run the classification using the round centre button. The raw output of each model is shown at the bottom; the mean of both is compared against the threshold to make the decision.
+
+You might want to change the threshold that decides whether a classification counts as thrombus-free or non-thrombus-free. By default we recommend a threshold of `0.57`, which optimises a trade-off between the different metrics.
+
+## How the backend is started (and the fallback)
+The UI manages the backend itself — there is no separate launcher script:
+
+- On startup the UI first checks whether a backend is already answering on `AiServiceUrl`. If so, it **reuses** that instance.
+- Otherwise it starts the bundled backend executable, polls until it is ready (up to 90 seconds), then shows the main window.
+- When the UI exits, it stops the backend it started (a backend that was already running is left untouched).
+
+The backend executable is located in this order:
+
+1. If `ServiceExePath` in `appsettings.json` is set, that path is used.
+2. Otherwise the UI looks for `..\Backend\BackendService\BackendService.exe` relative to the UI executable — the layout the installer creates.
+
+## Manual / development start
+For local development you typically run the two parts yourself. Because the UI reuses an already-running backend, simply start the backend **first**:
+
+1. **Set up the Python environment once:** run `Backend/setup.bat` (creates `Backend/venv` and installs `requirements.txt`). Requires **Python 3.12**.
+2. **Start the backend:** run `Backend/RunServer.bat`, or, inside the activated venv, `python server.py`. It serves on `127.0.0.1:5000`.
+3. **Start the UI:** run it from your IDE, via `dotnet run --project UI`, or launch an already-built `UI/UI.exe`. The UI detects the running backend and uses it instead of spawning its own.
+
+Building the UI requires the **.NET 10 SDK**.
 
 ## Settings
-Before the first use, you have to setup your `appsettings.json` file.
-| Option      | Description |
-| ----------- | ----------- |
-| `AiServiceUrl` | The address and port where the python service serves at. When deploying the python service on the same machine, the default address is fine. |
-| `PlastimatchPath` | The path to the [plastimatch](https://plastimatch.org/) executable. If no valid path is given (default), the application will look in the working directory for the executable. |
-| `ModelsEvaluationDirectory` | The path to the test results which are used to calculate the metrics. By default, the application will look in the in the working directory for a folder named TestResults. |
-| `EnableEvaluationSetup` | Use this option to log the outputs of the model. |
-| `LogPath` | In case `EnableEvaluationSetup` is set to true, use this option to specify the folder where the results are written to. By default, the working directory will be used. |
+The UI reads `appsettings.json` (located next to `UI.exe`).
 
-***Important:***
-***When shipping a new release, make sure that you do exclude the settings file! (Or tell the user how to migrate)
-Otherwise, the configuration will be lost.***
+| Option | Description |
+| ----------- | ----------- |
+| `AiServiceUrl` | Address and port where the Python backend serves. The default `127.0.0.1:5000` is correct when the backend runs on the same machine. |
+| `ServiceExePath` | Optional explicit path to the backend executable. If empty (default), the UI starts the bundled backend at `..\Backend\BackendService\BackendService.exe`. Set this only if your backend lives elsewhere. |
+| `PlastimatchPath` | Path to the [plastimatch](https://plastimatch.org/) executable (used for DICOM conversion). If no valid path is given (default), the application looks in the working directory for the executable. |
+| `ModelsEvaluationDirectory` | Path to the test results used to calculate the metrics. By default the application looks for a folder named `TestResults` in the working directory. |
+| `EnableEvaluationSetup` | If set to `true`, the application logs all model outputs (evaluation mode). |
+| `LogPath` | When `EnableEvaluationSetup` is `true`, the folder where the log files are written. Defaults to the working directory. |
+
+*Note:* both installers preserve an existing `appsettings.json` on upgrade (the bundled default is only written if none is present), so user configuration is not overwritten.
 
 ## Building
-You need to include [SimpleITKNative.dll and SimpleITKManaged.dll](https://github.com/SimpleITK/SimpleITK/releases) in the UI folder in order to be able to compile it. For this, download the SimpleITK-x.x.x-CSharp-win64-x64.zip from the release page, unpack it and copy both dlls into the UI folder.
+### UI (.NET 10, WPF)
+- Install the **.NET 10 SDK**.
+- Include `SimpleITKCSharpManaged.dll` and `SimpleITKCSharpNative.dll` in the `UI` folder in order to compile it. Download `SimpleITK-x.x.x-CSharp-win64-x64.zip` from the [SimpleITK releases](https://github.com/SimpleITK/SimpleITK/releases), unpack it and copy both DLLs into the `UI` folder.
+- Publish self-contained so the target needs no .NET runtime:
+  ```
+  dotnet publish UI/UI.csproj -c Release -r win-x64 --self-contained true ^
+     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+  ```
+
+### Backend (PyInstaller bundle)
+- Run `Backend/build_exe.bat cpu` or `Backend/build_exe.bat gpu` (requires **Python 3.12**). This produces a standalone bundle in `Backend/dist/BackendService-cpu` or `Backend/dist/BackendService-cuda` — no Python or venv is needed on the target machine.
+
+### Installer (Inno Setup 6.x)
+- `Installer/DSA-Thrombus-Classifier-Offline.iss` — offline installer with the CUDA build bundled directly into the setup.
 
 ## Attribution
 Icon made by Freepik from www.flaticon.com
