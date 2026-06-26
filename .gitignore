@@ -172,3 +172,4 @@ build-venv/
 /Installer/BackendService-cpu
 /Installer/BackendService-cuda
 /Installer/UI
+/Installer/Output
