@@ -79,3 +79,32 @@ Name: "{group}\{#AppName}"; Filename: "{app}\{#UiExeRel}"; WorkingDir: "{app}\UI
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#UiExeRel}"; WorkingDir: "{app}\UI"; \
     Tasks: desktopicon
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
+
+[Run]
+; Checkbox on the Finished page: open the OSF model download page in the browser.
+; shellexec opens the URL with the default browser; postinstall shows it as a
+; checkbox (ticked by default); skipifsilent hides it during silent installs.
+Filename: "https://osf.io/n8k4r/"; \
+    Description: "Open the model download page (OSF) in the browser"; \
+    Flags: postinstall shellexec skipifsilent nowait
+
+[Code]
+var
+  ModelsInfoPage: TOutputMsgWizardPage;
+
+procedure InitializeWizard;
+begin
+  { Post-install reminder: the pretrained models are NOT shipped and must be
+    downloaded manually. This page appears after the files are installed. }
+  ModelsInfoPage := CreateOutputMsgPage(wpInstalling,
+    'Pretrained models required',
+    'One more step before you can classify',
+    'The classifier needs the pretrained models, which are NOT included in this installer.' + #13#10 + #13#10 +
+    'Please download "Models.zip" from the Open Science Framework:' + #13#10 +
+    '    https://osf.io/n8k4r/   (in the "Demonstrator" directory)' + #13#10 + #13#10 +
+    'Extract it so that you get a "Models" folder containing a "frontal" and a "lateral" ' +
+    'subfolder (e.g. Models\frontal\final_model.pt and Models\lateral\final_model.pt). ' +
+    'You can place this folder anywhere - for example inside the installation folder.' + #13#10 + #13#10 +
+    'On the first start, click "Select Model Folder" in the application and point it to ' +
+    'that "Models" folder. Your choice is remembered for future starts.');
+end;

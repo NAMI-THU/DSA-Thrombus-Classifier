@@ -14,15 +14,16 @@ The application has two parts:
 For distribution both parts are bundled, so that **no Python, no virtual environment and no separate .NET runtime** are required on the target machine.
 
 ## Installation and usage (recommended)
-1. Download the latest installer from the [Releases page](https://github.com/NAMI-THU/DSA-Thrombus-Classifier/releases). Two variants exist:
-   - **Online installer** – small; downloads the matching backend (CPU or CUDA) and the UI during installation. It lets you choose CPU vs. GPU; the GPU option is only offered when an NVIDIA GPU is detected.
+1. Download the latest installer from the [Releases page](https://github.com/NAMI-THU/DSA-Thrombus-Classifier/releases).
    - **Offline installer (CUDA)** – a single, large (~2 GB) setup with everything bundled; needs no internet. The CUDA build also runs on machines without an NVIDIA GPU (it falls back to CPU automatically).
 2. Run the installer. It installs **per user and needs no administrator rights**.
 3. Start the application from the **Start-menu or desktop shortcut**.
 
-That is all: launching the UI automatically starts the backend, waits for it (a small splash screen is shown), and then opens the main window. Closing the UI stops the backend again.
+> [!NOTE]
+> That is all: launching the UI automatically starts the backend, waits for it (a small splash screen is shown), and then opens the main window. Closing the UI stops the backend again.
 
-You still need the **pretrained models** (they are not bundled). Download `Models.zip` from the [Open Science Framework](https://osf.io/n8k4r/) (`Demonstrator` directory) and keep its structure: a `Models` folder containing a `frontal` and a `lateral` subfolder (e.g. `Models/frontal/final_model.pt` and `Models/lateral/final_model.pt`). On first use, point the application to that `Models` folder via *Select Model Folder*; the selection is remembered across restarts.
+> [!IMPORTANT]
+> You still need the **pretrained models** (they are not bundled). Download `Models.zip` from the [Open Science Framework](https://osf.io/n8k4r/) (`Demonstrator` directory) and keep its structure: a `Models` folder containing a `frontal` and a `lateral` subfolder (e.g. `Models/frontal/final_model.pt` and `Models/lateral/final_model.pt`). On first use, point the application to that `Models` folder via *Select Model Folder*; the selection is remembered across restarts.
 
 ### Using the classifier
 Select the frontal and lateral image sequence respectively using the *Browse* buttons. NIfTI and DICOM are supported; for DICOM you first need to convert the file using the conversion button. Once both sequences are selected, the application displays a mid-sequence preview and pre-loads the images in the backend. You are then ready to run the classification using the round centre button. The raw output of each model is shown at the bottom; the mean of both is compared against the threshold to make the decision.
@@ -79,6 +80,7 @@ The UI reads `appsettings.json` (located next to `UI.exe`).
 
 ### Installer (Inno Setup 6.x)
 - `Installer/DSA-Thrombus-Classifier-Offline.iss` — offline installer with the CUDA build bundled directly into the setup.
+Place BackendService-cuda and the Release-compiled UI folder inside Installer/ next to the .iss Script. Build the Script using Inno Setup 6 (takes some time to compress everything). You will get an installer that provides the entire application (without the models). One exe: UI.exe is sufficient, it will launch the backend itself.
 
 ## Attribution
 Icon made by Freepik from www.flaticon.com
