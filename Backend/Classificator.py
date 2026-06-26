@@ -54,10 +54,10 @@ class Classificator:
                 device = torch.device(f"cuda:{d}")
                 (free, total) = torch.cuda.mem_get_info(device)
                 gb_total = total / 1073741824
-                gb_free = total / 1073741824
-                print(f"Device {device} has {gb_total} total RAM. Currently free: {gb_free}")
-                if gb_total < MINIMUM_FREE_GPU_VRAM_GB:
-                    print(f"This is not enough, we need at least {MINIMUM_FREE_GPU_VRAM_GB} GB.")
+                gb_free = free / 1073741824
+                print(f"Device {device} has {gb_total} total VRAM. Currently free: {gb_free}")
+                if gb_free < MINIMUM_FREE_GPU_VRAM_GB:
+                    print(f"This is not enough, we need approximately at least {MINIMUM_FREE_GPU_VRAM_GB} GB.")
                     device = torch.device("cpu")
                 else:
                     device = torch.device(f"cuda:{d}")
