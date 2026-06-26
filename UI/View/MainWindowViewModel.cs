@@ -8,7 +8,6 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using MaterialDesignThemes.Wpf;
-using Microsoft.WindowsAPICodePack.Dialogs;
 using Serilog;
 using Services;
 using Services.AiService;
@@ -308,11 +307,14 @@ public class MainWindowViewModel : INotifyPropertyChanged
 
     private void OnBrowseModelFolderClicked()
     {
-        var dialog = new CommonOpenFileDialog {
-            IsFolderPicker = true
+        // Built-in WPF folder picker (.NET 8+). Replaces the WindowsAPICodePack
+        // CommonOpenFileDialog, which crashed in single-file published builds
+        // because its native shell interop was not available there.
+        var dialog = new Microsoft.Win32.OpenFolderDialog {
+            Title = "Select the model folder (must contain 'frontal' and 'lateral')"
         };
-        if (dialog.ShowDialog() == CommonFileDialogResult.Ok) {
-            var success = UpdateModelPath(dialog.FileName);
+        if (dialog.ShowDialog() == true) {
+            var success = UpdateModelPath(dialog.FolderName);
             if (!success) {
                 MessageBox.Show(
                     "The structure of the selected directory is invalid. Ensure that the selected folder has a frontal and lateral subdirectory, in which the respective model (or multiple model-folds) is. Additionally, make sure that the filenames of both versions are identical (that means, corresponding model names should have the same name, e.g. frontal/fold1.pt and lateral/fold1.pt or frontal/model.pt and lateral/model.pt",
