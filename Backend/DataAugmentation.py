@@ -10,9 +10,7 @@ import numpy as np
 
 import CustomTransforms
 import albumentations as albu
-import matplotlib.pyplot as plt
 import torch
-from IndexTracker import IndexTracker
 import copy
 
 cv2.setNumThreads(0)
@@ -248,6 +246,11 @@ class DataAugmentation(object):
     '''====================================================================='''
 
     def showAugmentedImages(self):
+        # Imported lazily so matplotlib (and this debug helper's IndexTracker) can
+        # be excluded from the frozen backend bundle. This method is for interactive
+        # debugging only and is never called during classification.
+        import matplotlib.pyplot as plt
+        from IndexTracker import IndexTracker
 
         if self.data['frontalAndLateralView']:
 

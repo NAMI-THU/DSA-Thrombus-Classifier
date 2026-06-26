@@ -166,3 +166,9 @@ venv/
 # ignore models and data
 *.pt
 *.nii
+
+synthetic_cases/
+build-venv/
+/Installer/BackendService-cpu
+/Installer/BackendService-cuda
+/Installer/UI
